@@ -272,6 +272,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logOut => 'Log Out';
 
   @override
+  String get shareLogs => 'Share Logs';
+
+  @override
   String get month => 'Month';
 
   @override

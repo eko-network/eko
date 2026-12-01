@@ -84,6 +84,7 @@
   "logInRequired" : "Inicie sesión para acceder a todas las funciones de eko.",
   "logIntoApp" : "Login requerido",
   "logOut" : "Cerrar Sesión",
+  "shareLogs" : "Compartir registros",
   "month" : "Mes",
   "name" : "Nombre",
   "needTwoOptions" : "Tiene que añadir dos opciones del poll por lo menos",

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:eko_app/providers/theme_provider.dart';
+import 'package:eko_app/utilities/app_log.dart';
 import 'package:eko_app/utilities/dev_auto_login.dart';
 import 'package:eko_app/utilities/logo_service.dart';
 import 'package:eko_app/utilities/provider_debugger.dart';
@@ -22,6 +23,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 Future<void> _checkFirstInstall() async {
   if (!PrefsService.notFirstInstall) {
     if (!kDebugMode && Supabase.instance.client.auth.currentSession != null) {
+      debugPrint('[Auth] first install with a stored session, signing out');
       await Supabase.instance.client.auth.signOut();
     }
     await PrefsService.markNotFirstInstall();
@@ -33,11 +35,17 @@ Future<void> main(List<String> args) async {
   if (!kIsWeb &&
       (platform.isAndroid || platform.isLinux) &&
       args.contains('--unifiedpush-bg')) {
+    await AppLog.init('push');
     await PrefsService.init();
     await NotificationHelper.bootstrapUnifiedPushBackground(args);
     return;
   }
   usePathUrlStrategy();
+  // before Supabase, which restores and maybe refreshes the session on init
+  await AppLog.init('app');
+  AppLifecycleListener(
+    onStateChange: (s) => debugPrint('[Lifecycle] ${s.name}'),
+  );
   await Future.wait([PrefsService.init(), initSupabase()]);
   // setupLocator();
   //protected/dependent services

@@ -183,12 +183,16 @@ class CurrentUser extends _$CurrentUser {
         if (isOAuth) {
           ref.read(needsProfileSetupProvider.notifier).state = true;
         } else {
+          debugPrint('[Auth] get_user_by_id returned no row, signing out');
           await signOut();
         }
         return;
       }
       final first = response.first;
       if (first is! Map) {
+        debugPrint(
+          '[Auth] get_user_by_id returned ${first.runtimeType}, signing out',
+        );
         await signOut();
         return;
       }

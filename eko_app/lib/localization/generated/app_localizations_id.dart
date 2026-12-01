@@ -271,6 +271,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get logOut => 'Keluar';
 
   @override
+  String get shareLogs => 'Bagikan Log';
+
+  @override
   String get month => 'Bulan';
 
   @override

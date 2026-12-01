@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eko_app/widgets/errors/dialogs.dart';
 import 'package:eko_app/interfaces/user.dart';
 import 'package:eko_app/localization/generated/app_localizations.dart';
+import 'package:eko_app/utilities/app_log.dart';
 import 'package:eko_app/utilities/shared_pref_service.dart';
 import 'package:eko_app/utilities/platform.dart' as platform;
 import 'package:eko_app/providers/auth_provider.dart';
@@ -14,6 +15,8 @@ import 'package:eko_app/providers/post_preview_provider.dart';
 import 'package:eko_app/interfaces/notification_helper.dart';
 import 'package:eko_app/widgets/scaffolds/eko_app_bar.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class UserSettings extends ConsumerStatefulWidget {
   const UserSettings({super.key});
@@ -38,6 +41,19 @@ class _UserSettingsState extends ConsumerState<UserSettings> {
         ref.read(currentUserProvider).user.uid,
       );
     }
+  }
+
+  Future<void> _shareLogs() async {
+    // share_plus can't share files on Linux, so open the folder there
+    if (platform.isLinux) {
+      await launchUrl(Uri.file((await AppLog.logDirectory()).path));
+      return;
+    }
+    final files = await AppLog.files();
+    if (files.isEmpty) return;
+    await SharePlus.instance.share(
+      ShareParams(files: [for (final f in files) XFile(f.path)]),
+    );
   }
 
   Map<String, String> _userProfilePathParams() {
@@ -137,6 +153,13 @@ class _UserSettingsState extends ConsumerState<UserSettings> {
                 'messenger_devices',
                 pathParameters: _userProfilePathParams(),
               ),
+            ),
+          if (!platform.isWeb)
+            ListTile(
+              title: Text(AppLocalizations.of(context)!.shareLogs),
+              leading: const Icon(Icons.bug_report_outlined),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded),
+              onTap: _shareLogs,
             ),
           TextButton(
             onPressed: () async {

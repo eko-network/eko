@@ -84,6 +84,7 @@
   "logInRequired" : "Please log in to access all features of eko.",
   "logIntoApp" : "Login required",
   "logOut" : "Log Out",
+  "shareLogs" : "Share Logs",
   "month" : "Month",
   "name" : "Name",
   "needTwoOptions" : "You need at least two poll options",
