@@ -134,14 +134,11 @@ class Auth extends _$Auth {
           closeInAppWebView();
         }
       },
+      // gotrue signs out by itself and emits signedOut when the session is
+      // really gone. Errors that only reach this stream, like a refresh that
+      // failed on a bad network, leave the session usable and are retried.
       onError: (error) {
         debugPrint('Auth state change error: $error (${error.runtimeType})');
-        if (error is AuthException) {
-          supabase.auth.signOut().catchError((e) {
-            debugPrint('Error signing out after auth error: $e');
-          });
-        }
-        state = AsyncValue.data(AuthModel.signedOut());
       },
     );
   }
