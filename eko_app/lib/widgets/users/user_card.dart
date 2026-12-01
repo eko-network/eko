@@ -59,7 +59,6 @@ class FollowButton extends ConsumerWidget {
 
 //action widget will default to follow and onCardPressed will defualt to go to profile. to overide this explicitly pass a value such as SizedBox or (){}
 class UserCard extends ConsumerWidget {
-  final bool showBlockedUsers;
   final Widget Function(UserModel)? actionWidget;
   final String uid;
   final void Function(UserModel)? onCardPressed;
@@ -69,15 +68,10 @@ class UserCard extends ConsumerWidget {
     super.key,
     required this.uid,
     this.actionWidget,
-    this.showBlockedUsers = false,
     this.onCardPressed,
     this.onCardTapDown,
     this.canRequestFocus = true,
   });
-
-  // void unblockPressed(UserModel user) {
-  //   ref.read(currentUserProvider.notifier).unBlockUser(uid);
-  // }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
