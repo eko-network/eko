@@ -275,6 +275,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logOut => 'Cerrar Sesión';
 
   @override
+  String get shareLogs => 'Compartir registros';
+
+  @override
   String get month => 'Mes';
 
   @override

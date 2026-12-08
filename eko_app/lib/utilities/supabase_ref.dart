@@ -1,6 +1,8 @@
 import 'package:eko_app/utilities/api_constants.dart' as ac;
+import 'package:eko_app/utilities/app_log.dart';
 import 'package:eko_app/utilities/platform.dart' as platform;
 import 'package:eko_app/utilities/supabase_session_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 SupabaseClient get supabase => Supabase.instance.client;
@@ -10,7 +12,14 @@ SupabaseClient get supabase => Supabase.instance.client;
 Future<String?> freshAccessToken() async {
   final session = supabase.auth.currentSession;
   if (session == null || !session.isExpired) return session?.accessToken;
-  return (await supabase.auth.refreshSession()).session?.accessToken;
+  debugPrint(
+    '[Auth] refreshing expired session rt=${AppLog.fingerprint(session.refreshToken)}',
+  );
+  final refreshed = (await supabase.auth.refreshSession()).session;
+  debugPrint(
+    '[Auth] refreshed session rt=${AppLog.fingerprint(refreshed?.refreshToken)}',
+  );
+  return refreshed?.accessToken;
 }
 
 // Supabase.instance asserts until it is initialized, so it can't tell

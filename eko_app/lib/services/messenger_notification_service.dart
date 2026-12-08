@@ -10,6 +10,7 @@ import 'package:eko_app/database/storage.dart';
 import 'package:eko_app/interfaces/notification_helper.dart';
 import 'package:eko_app/messenger/ecp_helpers.dart';
 import 'package:eko_app/messenger/utilities/authenticated_http_client.dart';
+import 'package:eko_app/utilities/app_log.dart';
 import 'package:eko_app/utilities/platform.dart' as platform;
 import 'package:eko_app/utilities/shared_pref_service.dart';
 import 'package:eko_app/utilities/supabase_ref.dart';
@@ -97,6 +98,7 @@ class MessengerNotificationService {
   static Future<void> withSupabase(Future<void> Function() body) {
     final run = _headlessSync
         .then((_) async {
+          await AppLog.init('push');
           final own = !supabaseInitialized;
           if (own) await initSupabase(background: true);
           try {
@@ -114,10 +116,19 @@ class MessengerNotificationService {
     EcpCore? core;
     http.Client? httpClient;
     try {
+      await AppLog.init('push');
       await initSupabase(background: true);
       var session = supabase.auth.currentSession;
+      debugPrint(
+        '[Push] headless sync session=${session != null}'
+        ' expired=${session?.isExpired}'
+        ' rt=${AppLog.fingerprint(session?.refreshToken)}',
+      );
       if (session != null && session.isExpired) {
         session = (await supabase.auth.refreshSession()).session;
+        debugPrint(
+          '[Push] refreshed rt=${AppLog.fingerprint(session?.refreshToken)}',
+        );
       }
       final did = PrefsService.deviceUid;
       if (session == null || did == null || did.isEmpty) return;

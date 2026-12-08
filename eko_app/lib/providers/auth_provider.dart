@@ -7,6 +7,7 @@ import 'package:eko_app/localization/generated/app_localizations.dart';
 import 'package:eko_app/messenger/notification_service_share.dart';
 import 'package:eko_app/messenger/providers/devices_provider.dart';
 import 'package:eko_app/providers/ecp_provider.dart';
+import 'package:eko_app/utilities/app_log.dart';
 import 'package:eko_app/utilities/device_uid_service.dart';
 import 'package:eko_app/widgets/errors/snack_bar.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -108,8 +109,15 @@ class Auth extends _$Auth {
   void _listenToAuthChanges() {
     _authSub = supabase.auth.onAuthStateChange.listen(
       (data) async {
-        if (data.event == AuthChangeEvent.initialSession) return;
         final session = data.session;
+        debugPrint(
+          '[Auth] event ${data.event.name}'
+          ' reason=${data.signOutReason?.name}'
+          ' session=${session != null}'
+          ' expiresAt=${session?.expiresAt}'
+          ' rt=${AppLog.fingerprint(session?.refreshToken)}',
+        );
+        if (data.event == AuthChangeEvent.initialSession) return;
         if (session == null) {
           debugPrint('[Auth] SignOut called');
           _cleanAfterSignOut();
@@ -134,14 +142,14 @@ class Auth extends _$Auth {
           closeInAppWebView();
         }
       },
+      // gotrue signs out by itself and emits signedOut when the session is
+      // really gone. Errors that only reach this stream, like a refresh that
+      // failed on a bad network, leave the session usable and are retried.
       onError: (error) {
-        debugPrint('Auth state change error: $error (${error.runtimeType})');
-        if (error is AuthException) {
-          supabase.auth.signOut().catchError((e) {
-            debugPrint('Error signing out after auth error: $e');
-          });
-        }
-        state = AsyncValue.data(AuthModel.signedOut());
+        final details = error is AuthException
+            ? ' code=${error.code} status=${error.statusCode}'
+            : '';
+        debugPrint('[Auth] stream error ${error.runtimeType}$details: $error');
       },
     );
   }
@@ -204,6 +212,7 @@ class Auth extends _$Auth {
   }
 
   Future<void> signOut() async {
+    debugPrint('[Auth] signOut called from\n${StackTrace.current}');
     final uid = state.value?.uid;
     final did = state.value?.device?.did;
     if (uid != null) {
@@ -229,6 +238,7 @@ class Auth extends _$Auth {
   }
 
   Future<void> _cleanAfterSignOut() async {
+    debugPrint('[Auth] signed out, clearing local messenger storage');
     // web has no messenger database
     if (!platform.isWeb) await AppStorage(db).clear();
     await NotificationServiceShare.clear();
@@ -239,6 +249,7 @@ class Auth extends _$Auth {
     try {
       final uid = state.value?.uid;
       if (uid == null) return;
+      debugPrint('[Auth] deleting account');
       await supabase.rpc('delete_user');
       await supabase.auth.signOut();
     } catch (e) {

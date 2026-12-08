@@ -271,6 +271,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get logOut => 'लॉग आउट';
 
   @override
+  String get shareLogs => 'लॉग साझा करें';
+
+  @override
   String get month => 'महीना';
 
   @override

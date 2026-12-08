@@ -606,6 +606,12 @@ abstract class AppLocalizations {
   /// **'Log Out'**
   String get logOut;
 
+  /// No description provided for @shareLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Logs'**
+  String get shareLogs;
+
   /// No description provided for @month.
   ///
   /// In en, this message translates to:
